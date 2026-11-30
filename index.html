@@ -148,6 +148,12 @@
               Special Forms</span></span>
           <span id="shortcutRegionalFormsCount" class="font-mono text-[10px] text-amber-300">0/46</span>
         </button>
+        <button type="button" id="shortcutLegendaries"
+          class="w-full px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-left text-xs text-slate-300 hover:text-white transition-colors flex items-center justify-between">
+          <span class="flex items-center gap-2 truncate"><span>👑</span> <span id="shortcutLegendariesLabel">Legendaries &amp;
+              Mythicals</span></span>
+          <span id="shortcutLegendariesCount" class="font-mono text-[10px] text-yellow-300">0/35</span>
+        </button>
       </div>
 
       <!-- Data & Settings (Backup, Import, Reset, Language) -->
@@ -565,6 +571,7 @@
             <option value="wild">🌿 Catchable in Routes</option>
             <option value="nonwild">🧬 Evolution / Egg Only</option>
             <option value="forms">✨ Regional & Lumi Forms</option>
+            <option value="legendary">👑 Legendaries & Mythicals</option>
           </select>
 
           <select id="dexGenSelect"
@@ -783,6 +790,7 @@
         sidemenuSectionShortcuts: 'Quick Filters',
         shortcutMissingEvoLabel: 'Evolution / Egg Only',
         shortcutRegionalFormsLabel: 'Regional & Special Forms',
+        shortcutLegendariesLabel: 'Legendaries & Mythicals',
         sidemenuSectionSettings: 'Data & Settings',
         sidemenuLangText: 'Language',
         sidemenuSummaryTitle: 'Collection Summary',
@@ -856,6 +864,7 @@
           wild: '🌿 Catchable in Routes',
           nonwild: '🧬 Evolution / Egg Only',
           forms: '✨ Regional & Lumi Forms',
+          legendary: '👑 Legendaries & Mythicals',
         },
         dexGenOptions: {
           all: '🌐 All Generations',
@@ -984,6 +993,7 @@
         sidemenuSectionShortcuts: 'Atalhos Rápidos',
         shortcutMissingEvoLabel: 'Só Evolução / Ovo',
         shortcutRegionalFormsLabel: 'Formas Regionais & Especiais',
+        shortcutLegendariesLabel: 'Lendários & Míticos',
         sidemenuSectionSettings: 'Dados & Idioma',
         sidemenuLangText: 'Idioma',
         sidemenuSummaryTitle: 'Resumo da Coleção',
@@ -1057,6 +1067,7 @@
           wild: '🌿 Capturáveis em Rotas',
           nonwild: '🧬 Só Evolução / Ovo',
           forms: '✨ Formas Regionais & Lumi',
+          legendary: '👑 Lendários & Míticos',
         },
         dexGenOptions: {
           all: '🌐 Todas as Gerações',
@@ -1209,11 +1220,18 @@
       hideCaught: false,
       dexSearch: '',
       dexStatus: 'all', // 'all' | 'missing' | 'caught'
-      dexObtain: 'all', // 'all' | 'wild' | 'nonwild' | 'forms'
+      dexObtain: 'all', // 'all' | 'wild' | 'nonwild' | 'forms' | 'legendary'
       dexGen: 'all',
       dexType: 'all',
       language: DEFAULT_LANG
     };
+
+    const LEGENDARY_DEX_IDS = new Set([
+      144, 145, 146, 150, 151,
+      243, 244, 245, 249, 250, 251,
+      377, 378, 379, 380, 381, 382, 383, 384, 385, 386,
+      480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493
+    ]);
 
     // DOM Elements
     const sidemenuBackdrop = document.getElementById('sidemenuBackdrop');
@@ -1240,6 +1258,9 @@
     const shortcutRegionalForms = document.getElementById('shortcutRegionalForms');
     const shortcutRegionalFormsLabel = document.getElementById('shortcutRegionalFormsLabel');
     const shortcutRegionalFormsCount = document.getElementById('shortcutRegionalFormsCount');
+    const shortcutLegendaries = document.getElementById('shortcutLegendaries');
+    const shortcutLegendariesLabel = document.getElementById('shortcutLegendariesLabel');
+    const shortcutLegendariesCount = document.getElementById('shortcutLegendariesCount');
     const sidemenuSummaryTitle = document.getElementById('sidemenuSummaryTitle');
     const summaryTotalLabel = document.getElementById('summaryTotalLabel');
     const summaryTotalVal = document.getElementById('summaryTotalVal');
@@ -1608,6 +1629,7 @@
       sidemenuSectionShortcuts.textContent = s.sidemenuSectionShortcuts;
       shortcutMissingEvoLabel.textContent = s.shortcutMissingEvoLabel;
       shortcutRegionalFormsLabel.textContent = s.shortcutRegionalFormsLabel;
+      shortcutLegendariesLabel.textContent = s.shortcutLegendariesLabel;
       sidemenuSectionSettings.textContent = s.sidemenuSectionSettings;
       sidemenuLangText.textContent = s.sidemenuLangText;
       sidemenuSummaryTitle.textContent = s.sidemenuSummaryTitle;
@@ -2046,6 +2068,7 @@
       let wildTotal = 0, wildCaught = 0;
       let evoTotal = 0, evoCaught = 0;
       let formsTotal = 0, formsCaught = 0;
+      let legendaryTotal = 0, legendaryCaught = 0;
 
       allPokedex.forEach(entry => {
         const isCaught = caughtSpecies.has(entry.pokemon);
@@ -2061,6 +2084,10 @@
           formsTotal++;
           if (isCaught) formsCaught++;
         }
+        if (LEGENDARY_DEX_IDS.has(entry.dexId)) {
+          legendaryTotal++;
+          if (isCaught) legendaryCaught++;
+        }
       });
 
       const globalPct = totalDex > 0 ? ((caughtDexCount / totalDex) * 100).toFixed(1) : '0.0';
@@ -2072,6 +2099,7 @@
       navPokedexBadge.textContent = `${caughtDexCount}/${totalDex}`;
       shortcutMissingEvoCount.textContent = `${evoCaught}/${evoTotal}`;
       shortcutRegionalFormsCount.textContent = `${formsCaught}/${formsTotal}`;
+      shortcutLegendariesCount.textContent = `${legendaryCaught}/${legendaryTotal}`;
       summaryTotalVal.textContent = `${caughtDexCount} / ${totalDex}`;
       summaryWildVal.textContent = `${wildCaught} / ${wildTotal || 434}`;
       summaryEvoVal.textContent = `${evoCaught} / ${evoTotal}`;
@@ -2598,6 +2626,7 @@
         if (filterState.dexObtain === 'wild' && !entry.isCatchable) return false;
         if (filterState.dexObtain === 'nonwild' && entry.isCatchable) return false;
         if (filterState.dexObtain === 'forms' && entry.formCategory === 'base') return false;
+        if (filterState.dexObtain === 'legendary' && !LEGENDARY_DEX_IDS.has(entry.dexId)) return false;
 
         // Generation filter
         if (filterState.dexGen !== 'all' && entry.generation !== filterState.dexGen) return false;
@@ -3115,6 +3144,13 @@
 
     shortcutRegionalForms.addEventListener('click', () => {
       filterState.dexObtain = 'forms';
+      filterState.dexStatus = 'all';
+      syncDexFilterUI();
+      setActiveView('pokedex');
+    });
+
+    shortcutLegendaries.addEventListener('click', () => {
+      filterState.dexObtain = 'legendary';
       filterState.dexStatus = 'all';
       syncDexFilterUI();
       setActiveView('pokedex');
