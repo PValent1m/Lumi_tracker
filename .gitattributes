@@ -8,3 +8,4 @@
 *.txt text=lf
 *.yml text=lf
 *.yaml text=lf
+*.dll binary

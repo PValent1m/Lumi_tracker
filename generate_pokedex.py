@@ -316,7 +316,7 @@ def build_pokedex(output_path: str = OUTPUT_POKEDEX_JSON, encounters_path: str =
         display_name = None
 
         if pid == monsno:
-            form_category = "base"
+            form_category = "hisuian" if monsno == 903 else "base"
             display_name = CANONICAL_NAME_OVERRIDES.get(pid, base_str)
         elif pid in INCLUDED_SPECIAL_PERSONAL_IDS:
             display_name, form_category = INCLUDED_SPECIAL_PERSONAL_IDS[pid]
