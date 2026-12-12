@@ -21,6 +21,7 @@ from i18n_cli import (
     save_state,
     t,
 )
+import save_sync
 
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -42,6 +43,56 @@ class LumiDesktopApi:
 
     def set_state(self, state):
         return save_state(state)
+
+    def detect_saves(self):
+        return save_sync.detect_ryujinx_saves()
+
+    def check_save_status(self, save_path=""):
+        return save_sync.get_save_file_status(save_path)
+
+    def sync_save(self, save_path=""):
+        return save_sync.parse_save_via_worker(save_path)
+
+    def pick_save_file(self, current_path=""):
+        if not webview.windows:
+            return {"ok": False, "error": "Desktop window is not ready."}
+
+        initial_dir = ""
+        if isinstance(current_path, str) and current_path.strip():
+            candidate = os.path.abspath(os.path.expanduser(current_path.strip()))
+            if os.path.isfile(candidate):
+                initial_dir = os.path.dirname(candidate)
+            elif os.path.isdir(candidate):
+                initial_dir = candidate
+
+        if not initial_dir:
+            ryujinx_root = os.path.join(
+                os.environ.get("APPDATA", os.path.expanduser("~")),
+                "Ryujinx",
+                "bis",
+                "user",
+                "save",
+            )
+            if os.path.isdir(ryujinx_root):
+                initial_dir = ryujinx_root
+
+        dialog_type = (
+            webview.FileDialog.OPEN
+            if hasattr(webview, "FileDialog")
+            else webview.OPEN_DIALOG
+        )
+        try:
+            selected = webview.windows[0].create_file_dialog(
+                dialog_type,
+                directory=initial_dir,
+                allow_multiple=False,
+                file_types=("Save Data (*.bin)", "All files (*.*)"),
+            )
+            if selected and len(selected) > 0:
+                return {"ok": True, "path": selected[0]}
+            return {"ok": False, "cancelled": True}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
 
 
 def get_base_dir():
@@ -93,12 +144,16 @@ def disable_bottle_static_cache():
 
 
 def main():
+    if "--parse-save" in sys.argv:
+        sys.exit(save_sync.main_cli(sys.argv[1:]))
+
     lang = resolve_cli_lang()
     base_dir = get_base_dir()
     os.chdir(base_dir)
 
     storage_path = get_storage_dir()
-    clear_webview_http_cache(storage_path)
+    # Keep WebView2 HTTP cache intact so remote Pokémon sprites stay cached across sessions.
+    # Local app assets (index.html / JSON) already receive Cache-Control: no-store below.
     disable_bottle_static_cache()
 
     if sys.stdout:

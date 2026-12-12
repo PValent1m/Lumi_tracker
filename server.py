@@ -7,12 +7,15 @@ Starts an HTTP server on port 8000 (or the next available port) and automaticall
 opens the default web browser at the corresponding URL.
 """
 
+import base64
 import json
 import os
 import sys
 import socket
+import tempfile
 import threading
 import time
+import urllib.parse
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -25,6 +28,7 @@ from i18n_cli import (
     save_state,
     t,
 )
+import save_sync
 
 # Force UTF-8 encoding on Windows console
 if sys.stdout and hasattr(sys.stdout, "reconfigure"):
@@ -86,12 +90,21 @@ def main():
             self.wfile.write(body)
 
         def do_GET(self):
-            clean_path = self.path.split("?", 1)[0]
+            parsed_url = urllib.parse.urlparse(self.path)
+            clean_path = parsed_url.path
             if clean_path == "/api/lang":
                 self._send_json(200, {"lang": load_saved_lang()})
                 return
             if clean_path == "/api/state":
                 self._send_json(200, load_saved_state())
+                return
+            if clean_path == "/api/save-sync/detect":
+                self._send_json(200, save_sync.detect_ryujinx_saves())
+                return
+            if clean_path == "/api/save-sync/status":
+                qs = urllib.parse.parse_qs(parsed_url.query)
+                req_path = (qs.get("path") or [""])[0]
+                self._send_json(200, save_sync.get_save_file_status(req_path))
                 return
             super().do_GET()
 
@@ -124,6 +137,52 @@ def main():
                     self._send_json(200, {"ok": True, **saved})
                 except Exception as exc:
                     self._send_json(400, {"ok": False, "error": str(exc)})
+                return
+            if clean_path == "/api/save-sync/parse":
+                try:
+                    content_length = int(self.headers.get("Content-Length", "0"))
+                    raw_body = self.rfile.read(content_length) if content_length > 0 else b"{}"
+                    data = json.loads(raw_body.decode("utf-8"))
+                    req_path = data.get("savePath", "") if isinstance(data, dict) else ""
+                    result = save_sync.parse_save_via_worker(req_path)
+                    self._send_json(200 if result.get("ok") else 400, result)
+                except Exception as exc:
+                    self._send_json(400, {"ok": False, "error": str(exc)})
+                return
+            if clean_path == "/api/save-sync/upload":
+                tmp_path = ""
+                try:
+                    content_length = int(self.headers.get("Content-Length", "0"))
+                    if content_length > 8 * 1024 * 1024:
+                        self._send_json(400, {"ok": False, "error": "Uploaded payload too large"})
+                        return
+                    raw_body = self.rfile.read(content_length) if content_length > 0 else b"{}"
+                    data = json.loads(raw_body.decode("utf-8"))
+                    b64_data = data.get("dataBase64", "") if isinstance(data, dict) else ""
+                    file_name = data.get("fileName", "SaveData.bin") if isinstance(data, dict) else "SaveData.bin"
+                    raw_bytes = base64.b64decode(b64_data, validate=True)
+                    if len(raw_bytes) > 5 * 1024 * 1024:
+                        self._send_json(400, {"ok": False, "error": "Save file exceeds 5 MB limit"})
+                        return
+                    tmp_file = tempfile.NamedTemporaryFile(prefix="lumi_upload_", suffix=".bin", delete=False)
+                    tmp_path = tmp_file.name
+                    tmp_file.write(raw_bytes)
+                    tmp_file.close()
+                    result = save_sync.parse_save_via_worker(tmp_path)
+                    if isinstance(result, dict):
+                        result["isUploadedFile"] = True
+                        result["fileName"] = file_name
+                        result["activePath"] = ""
+                        result["configuredPath"] = ""
+                    self._send_json(200 if result.get("ok") else 400, result)
+                except Exception as exc:
+                    self._send_json(400, {"ok": False, "error": str(exc)})
+                finally:
+                    if tmp_path and os.path.exists(tmp_path):
+                        try:
+                            os.remove(tmp_path)
+                        except OSError:
+                            pass
                 return
             self.send_error(404, "Not Found")
 

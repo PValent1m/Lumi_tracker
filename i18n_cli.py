@@ -91,30 +91,100 @@ def _sanitize_origins(raw_origins) -> dict:
     return cleaned
 
 
+def _sanitize_str_list(raw_list) -> list[str]:
+    if not isinstance(raw_list, list):
+        return []
+    seen = set()
+    cleaned = []
+    for item in raw_list:
+        if isinstance(item, str):
+            val = item.strip()
+            if val and val not in seen:
+                seen.add(val)
+                cleaned.append(val)
+    return cleaned
+
+
+def _sanitize_save_sync(raw_sync) -> dict:
+    """Normalize persisted emulator save-sync settings and manual override lists."""
+    default_sync = {
+        "mode": "manual",
+        "pausedUntil": None,
+        "savePath": "",
+        "autoDetected": False,
+        "manualUnmarked": [],
+        "manualOrigins": [],
+        "lastSyncAt": None,
+        "lastFileMtimeMs": 0,
+        "lastTrainer": "",
+        "lastPlayTime": "",
+    }
+    if not isinstance(raw_sync, dict):
+        return default_sync
+
+    mode = raw_sync.get("mode")
+    if mode not in ("auto", "manual", "disabled"):
+        mode = "manual"
+
+    paused_until = raw_sync.get("pausedUntil")
+    if isinstance(paused_until, (int, float)) and not isinstance(paused_until, bool) and paused_until > 0:
+        paused_until = int(paused_until)
+    else:
+        paused_until = None
+
+    last_mtime = raw_sync.get("lastFileMtimeMs")
+    if isinstance(last_mtime, (int, float)) and not isinstance(last_mtime, bool) and last_mtime >= 0:
+        last_mtime = int(last_mtime)
+    else:
+        last_mtime = 0
+
+    last_sync_at = raw_sync.get("lastSyncAt")
+    if not isinstance(last_sync_at, str) or not last_sync_at.strip():
+        last_sync_at = None
+    else:
+        last_sync_at = last_sync_at.strip()
+
+    return {
+        "mode": mode,
+        "pausedUntil": paused_until,
+        "savePath": raw_sync.get("savePath").strip() if isinstance(raw_sync.get("savePath"), str) else "",
+        "autoDetected": bool(raw_sync.get("autoDetected", False)),
+        "manualUnmarked": _sanitize_str_list(raw_sync.get("manualUnmarked")),
+        "manualOrigins": _sanitize_str_list(raw_sync.get("manualOrigins")),
+        "lastSyncAt": last_sync_at,
+        "lastFileMtimeMs": last_mtime,
+        "lastTrainer": raw_sync.get("lastTrainer").strip() if isinstance(raw_sync.get("lastTrainer"), str) else "",
+        "lastPlayTime": raw_sync.get("lastPlayTime").strip() if isinstance(raw_sync.get("lastPlayTime"), str) else "",
+    }
+
+
 def load_saved_state() -> dict:
-    """Load persisted caught species, origins, and filter preferences from state.json."""
+    """Load persisted caught species, origins, filter preferences, and saveSync from state.json."""
     state_path = get_state_file_path()
+    default_sync = _sanitize_save_sync(None)
     if not os.path.exists(state_path):
-        return {"exists": False, "caught": [], "origins": {}, "prefs": {}}
+        return {"exists": False, "caught": [], "origins": {}, "prefs": {}, "saveSync": default_sync}
     try:
         with open(state_path, "r", encoding="utf-8") as f:
             data = json.load(f)
         if not isinstance(data, dict):
-            return {"exists": False, "caught": [], "origins": {}, "prefs": {}}
+            return {"exists": False, "caught": [], "origins": {}, "prefs": {}, "saveSync": default_sync}
         caught = [str(item) for item in data.get("caught", []) if isinstance(item, str)] if isinstance(data.get("caught"), list) else []
         origins = _sanitize_origins(data.get("origins"))
         prefs = data.get("prefs") if isinstance(data.get("prefs"), dict) else {}
-        return {"exists": True, "caught": caught, "origins": origins, "prefs": prefs}
+        save_sync = _sanitize_save_sync(data.get("saveSync"))
+        return {"exists": True, "caught": caught, "origins": origins, "prefs": prefs, "saveSync": save_sync}
     except (OSError, ValueError):
-        return {"exists": False, "caught": [], "origins": {}, "prefs": {}}
+        return {"exists": False, "caught": [], "origins": {}, "prefs": {}, "saveSync": default_sync}
 
 
 def save_state(partial_state: dict | None) -> dict:
-    """Merge and persist caught species, origins, and/or filter preferences to state.json."""
+    """Merge and persist caught species, origins, preferences, and/or saveSync to state.json."""
     current = load_saved_state()
     caught = list(current["caught"])
     origins = dict(current["origins"])
     prefs = dict(current["prefs"])
+    save_sync = dict(current["saveSync"])
 
     if isinstance(partial_state, dict):
         if isinstance(partial_state.get("caught"), list):
@@ -123,12 +193,14 @@ def save_state(partial_state: dict | None) -> dict:
             origins = _sanitize_origins(partial_state["origins"])
         if isinstance(partial_state.get("prefs"), dict):
             prefs = dict(partial_state["prefs"])
+        if isinstance(partial_state.get("saveSync"), dict):
+            save_sync = _sanitize_save_sync(partial_state["saveSync"])
 
     # Keep origins pruned to currently caught Pokémon only
     caught_set = set(caught)
     origins = {mon: info for mon, info in origins.items() if mon in caught_set}
 
-    payload = {"caught": caught, "origins": origins, "prefs": prefs}
+    payload = {"caught": caught, "origins": origins, "prefs": prefs, "saveSync": save_sync}
     state_path = get_state_file_path()
     try:
         with open(state_path, "w", encoding="utf-8") as f:

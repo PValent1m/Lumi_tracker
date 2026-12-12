@@ -22,6 +22,7 @@ REQUIRED_DATA_FILES = (
     "luminescent_encounters.json",
     "luminescent_pokedex.json",
     "ordered_locations.json",
+    os.path.join("lib", "PKHeX.Core.dll"),
 )
 
 
@@ -65,7 +66,8 @@ def build():
         "--name", EXE_NAME,
     ]
     for data_file in REQUIRED_DATA_FILES:
-        pyinstaller_cmd.extend(["--add-data", f"{data_file}{os.pathsep}."])
+        dest_dir = os.path.dirname(data_file) or "."
+        pyinstaller_cmd.extend(["--add-data", f"{data_file}{os.pathsep}{dest_dir}"])
 
     pyinstaller_cmd.append("app.py")
 
