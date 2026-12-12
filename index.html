@@ -5,6 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lumi Tracker</title>
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20,500,1,0&display=swap">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -60,6 +64,34 @@
     .pkm-card.is-caught {
       background: rgba(15, 23, 42, 0.68);
       border-color: rgba(16, 185, 129, 0.38);
+    }
+
+    .material-symbols-rounded {
+      font-family: 'Material Symbols Rounded';
+      font-weight: normal;
+      font-style: normal;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+
+    @keyframes syncPopIn {
+      0% { transform: scale(0.55); opacity: 0.3; }
+      70% { transform: scale(1.18); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .sync-pop-in {
+      animation: syncPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
@@ -146,7 +178,7 @@
           class="w-full px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-left text-xs text-slate-300 hover:text-white transition-colors flex items-center justify-between">
           <span class="flex items-center gap-2 truncate"><span>✨</span> <span id="shortcutRegionalFormsLabel">Regional &
               Special Forms</span></span>
-          <span id="shortcutRegionalFormsCount" class="font-mono text-[10px] text-amber-300">0/46</span>
+          <span id="shortcutRegionalFormsCount" class="font-mono text-[10px] text-amber-300">0/47</span>
         </button>
         <button type="button" id="shortcutLegendaries"
           class="w-full px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-800 text-left text-xs text-slate-300 hover:text-white transition-colors flex items-center justify-between">
@@ -156,11 +188,55 @@
         </button>
       </div>
 
-      <!-- Data & Settings (Backup, Import, Reset, Language) -->
+      <!-- Data & Settings (Save Sync, Backup, Import, Reset, Language) -->
       <div class="px-3 pt-1 pb-3 space-y-2 border-t border-slate-800/80 mt-1">
         <div id="sidemenuSectionSettings"
           class="px-2 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
           Data & Settings
+        </div>
+
+        <!-- Emulator Save Sync Card (Ryujinx / PKLumiHex) -->
+        <div id="saveSyncCard" class="p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <span id="saveSyncSidemenuTitle" class="text-[11px] font-bold text-slate-200 flex items-center gap-1.5 truncate">
+              <span>🎮</span> <span id="saveSyncSidemenuLabel">Save Sync (Ryujinx)</span>
+            </span>
+            <span id="saveSyncSidemenuBadge"
+              class="shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold border bg-slate-800 text-slate-300 border-slate-700">Manual</span>
+          </div>
+
+          <!-- 3-Way Segmented Mode Toggle -->
+          <div class="grid grid-cols-3 gap-1 bg-slate-950/80 border border-slate-800 rounded-lg p-0.5 text-[10px] font-bold">
+            <button type="button" data-sync-mode="auto" id="syncModeBtnAuto"
+              class="save-sync-mode-btn py-1 px-1.5 rounded-md transition-all cursor-pointer border border-transparent text-slate-400 hover:text-white">Auto</button>
+            <button type="button" data-sync-mode="manual" id="syncModeBtnManual"
+              class="save-sync-mode-btn py-1 px-1.5 rounded-md transition-all cursor-pointer border border-transparent text-slate-400 hover:text-white">Manual</button>
+            <button type="button" data-sync-mode="disabled" id="syncModeBtnDisabled"
+              class="save-sync-mode-btn py-1 px-1.5 rounded-md transition-all cursor-pointer border border-transparent text-slate-400 hover:text-white">Off</button>
+          </div>
+
+          <!-- Quick Action Row -->
+          <div class="flex items-center gap-1">
+            <button id="btnSaveSyncNow" type="button"
+              class="flex-1 py-1.5 px-2 rounded-lg bg-cyan-950/70 hover:bg-cyan-900/80 border border-cyan-700/60 text-cyan-300 hover:text-white text-[11px] font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer">
+              <span id="btnSaveSyncNowIcon" class="material-symbols-rounded text-[15px]">sync</span>
+              <span id="btnSaveSyncNowLabel">Sync</span>
+            </button>
+            <button id="btnSaveSyncPauseQuick" type="button"
+              class="hidden py-1.5 px-2 rounded-lg bg-amber-950/70 hover:bg-amber-900/80 border border-amber-700/60 text-amber-300 hover:text-white text-[11px] font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer"
+              title="Pause auto-sync for 30 minutes">
+              <span id="btnSaveSyncPauseQuickLabel">⏸️ 30m</span>
+            </button>
+            <button id="btnOpenSaveSyncModal" type="button"
+              class="py-1.5 px-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+              title="Configure Save Sync">
+              ⚙️
+            </button>
+          </div>
+
+          <div id="saveSyncSidemenuMeta" class="text-[10px] text-slate-400 leading-snug truncate">
+            No save synced yet
+          </div>
         </div>
 
         <!-- Backup & Import Actions -->
@@ -236,6 +312,13 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"></path>
           </svg>
           <span id="activeViewChip" class="text-[11px] font-bold text-cyan-300 hidden sm:inline">🗺️ Routes</span>
+        </button>
+
+        <button id="headerSaveSyncBtn" type="button"
+          class="hidden px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-500/50 text-[11px] font-bold text-slate-300 transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
+          title="Emulator Save Sync settings">
+          <span id="headerSaveSyncIcon" class="material-symbols-rounded text-[15px]">sync</span>
+          <span id="headerSaveSyncLabel">Manual</span>
         </button>
       </div>
 
@@ -684,6 +767,146 @@
     </div>
   </div>
 
+  <!-- Save Sync Configuration Modal (Ryujinx / PKLumiHex) -->
+  <div id="saveSyncModal"
+    class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 hidden">
+    <div
+      class="bg-[#0b1222] border border-slate-700/90 rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="text-xl">🎮</span>
+          <div class="min-w-0">
+            <h3 id="saveSyncModalTitle" class="text-sm font-bold text-white truncate">Emulator Save Sync (Ryujinx)</h3>
+            <p id="saveSyncModalSubtitle" class="text-[11px] text-slate-400 truncate">Reads SaveData.bin via PKLumiHex without modifying your save</p>
+          </div>
+        </div>
+        <button id="btnCloseSaveSyncModal" type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <!-- Mode Selector -->
+        <div class="space-y-1.5">
+          <label id="saveSyncModeLabel" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Sync Mode</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-sync-mode="auto"
+              class="save-sync-modal-mode-btn p-2.5 rounded-xl border text-left transition-all cursor-pointer">
+              <div id="modalModeAutoTitle" class="font-bold text-xs">⚡ Auto</div>
+              <div id="modalModeAutoDesc" class="text-[10px] text-slate-400 mt-0.5 leading-snug">Watches SaveData.bin</div>
+            </button>
+            <button type="button" data-sync-mode="manual"
+              class="save-sync-modal-mode-btn p-2.5 rounded-xl border text-left transition-all cursor-pointer">
+              <div id="modalModeManualTitle" class="font-bold text-xs">🖱️ Manual</div>
+              <div id="modalModeManualDesc" class="text-[10px] text-slate-400 mt-0.5 leading-snug">Only when you click Sync</div>
+            </button>
+            <button type="button" data-sync-mode="disabled"
+              class="save-sync-modal-mode-btn p-2.5 rounded-xl border text-left transition-all cursor-pointer">
+              <div id="modalModeDisabledTitle" class="font-bold text-xs">⛔ Off</div>
+              <div id="modalModeDisabledDesc" class="text-[10px] text-slate-400 mt-0.5 leading-snug">Paused indefinitely</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Temporary Pause Bar (only visible when mode === 'auto') -->
+        <div id="saveSyncPauseSection" class="hidden p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span id="saveSyncPauseLabel" class="text-[11px] font-bold text-slate-300">Temporary Pause</span>
+            <span id="saveSyncPauseCountdown" class="text-[11px] font-mono font-bold text-amber-300"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-minutes="15"
+              class="save-sync-pause-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-950/70 border border-slate-700 hover:border-amber-600/60 text-slate-200 text-[11px] font-semibold cursor-pointer">⏸️ 15 min</button>
+            <button type="button" data-minutes="30"
+              class="save-sync-pause-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-950/70 border border-slate-700 hover:border-amber-600/60 text-slate-200 text-[11px] font-semibold cursor-pointer">⏸️ 30 min</button>
+            <button type="button" data-minutes="60"
+              class="save-sync-pause-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-950/70 border border-slate-700 hover:border-amber-600/60 text-slate-200 text-[11px] font-semibold cursor-pointer">⏸️ 1h</button>
+            <button type="button" id="btnResumeSaveSync"
+              class="hidden ml-auto px-3 py-1.5 rounded-lg bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-700/70 text-emerald-300 text-[11px] font-bold cursor-pointer">▶️ Resume</button>
+          </div>
+        </div>
+
+        <!-- SaveData.bin Path Config -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="saveSyncPathInput" id="saveSyncPathLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Ryujinx SaveData.bin Path</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btnDetectSaves"
+                class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[11px] font-semibold cursor-pointer">🔍 Auto-Detect</button>
+              <button type="button" id="btnBrowseSaveFile"
+                class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold cursor-pointer">📂 Browse...</button>
+            </div>
+          </div>
+          <input type="text" id="saveSyncPathInput"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 focus:border-cyan-500 focus:outline-none text-slate-200 font-mono text-[11px]"
+            placeholder="C:\Users\...\Ryujinx\bis\user\save\...\SaveData.bin">
+          <div id="detectedSavesContainer" class="hidden space-y-1"></div>
+        </div>
+
+        <!-- Summary Box -->
+        <div id="saveSyncSummaryBox" class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-1.5 text-[11px]">
+          <div class="flex items-center justify-between">
+            <span id="summarySaveTrainerLabel" class="text-slate-400">Trainer / Play Time</span>
+            <span id="summarySaveTrainerVal" class="font-mono font-bold text-slate-200">—</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span id="summaryLastSyncLabel" class="text-slate-400">Last Sync</span>
+            <span id="summaryLastSyncVal" class="font-mono text-slate-300">—</span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span id="summaryOverridesLabel" class="text-slate-400">Manual Overrides</span>
+            <div class="flex items-center gap-2">
+              <span id="summaryOverridesVal" class="font-mono text-slate-300">0</span>
+              <button type="button" id="btnClearSyncOverrides"
+                class="hidden px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-cyan-300 cursor-pointer">Clear</button>
+            </div>
+          </div>
+          <p id="saveSyncMergeHint" class="text-[10px] text-slate-500 pt-1 border-t border-slate-800/80 leading-snug">
+            Smart Merge keeps your manual catches/unmarks untouched even when Auto Sync is enabled.
+          </p>
+        </div>
+
+        <!-- Primary / Secondary Actions -->
+        <div class="space-y-2 pt-1">
+          <button type="button" id="btnModalSyncNow"
+            class="w-full py-2.5 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold shadow-lg shadow-cyan-600/25 transition-colors cursor-pointer flex items-center justify-center gap-2">
+            <span id="btnModalSyncNowIcon" class="material-symbols-rounded text-[17px]">sync</span>
+            <span id="btnModalSyncNowLabel">Sync Now (Smart Merge)</span>
+          </button>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" id="btnImportOneOffSave"
+              class="py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+              <span>📥</span> <span id="btnImportOneOffSaveLabel">Import Another .bin...</span>
+            </button>
+            <button type="button" id="btnModalFullResync"
+              class="py-2 px-3 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/70 text-rose-300 text-[11px] font-semibold transition-colors cursor-pointer flex items-center justify-center gap-1.5">
+              <span>⚠️</span> <span id="btnModalFullResyncLabel">Full Resync (Overwrite)</span>
+            </button>
+          </div>
+          <input type="file" id="saveBinFileInput" accept=".bin" class="hidden">
+
+          <!-- Inline Confirmation for Full Resync -->
+          <div id="fullResyncConfirmBox" class="hidden p-3 rounded-xl bg-rose-950/40 border border-rose-800/70 space-y-2">
+            <p id="fullResyncConfirmText" class="text-[11px] text-rose-200 leading-snug">
+              Replace all manual catches and overrides with the exact Pokédex & boxes from SaveData.bin?
+            </p>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" id="btnCancelFullResync"
+                class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold cursor-pointer">Cancel</button>
+              <button type="button" id="btnConfirmFullResync"
+                class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer">Confirm Overwrite</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Confirmation Modal: Reset Catches -->
   <div id="resetModal"
     class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
@@ -735,6 +958,7 @@
     const STORAGE_ORIGINS_KEY = 'lumi_caught_origins';
     const STORAGE_PREFS_KEY = 'lumi_filter_preferences';
     const STORAGE_LANG_KEY = 'lumi_language';
+    const STORAGE_SAVE_SYNC_KEY = 'lumi_save_sync';
     const DEFAULT_LANG = 'en';
 
     const ALL_POKEMON_TYPES = [
@@ -975,6 +1199,65 @@
         alertImportError: 'Error importing backup: ',
         toastCatchesReset: 'All catches have been reset',
         toastLangChanged: 'Language changed to English',
+        // Emulator Save Sync (Ryujinx / PKLumiHex)
+        saveSyncTitle: 'Save Sync (Ryujinx)',
+        saveSyncModalTitle: 'Emulator Save Sync (Ryujinx)',
+        saveSyncModalSubtitle: 'Reads SaveData.bin via PKLumiHex without modifying your save',
+        saveSyncModeLabel: 'Sync Mode',
+        syncModeAuto: 'Auto',
+        syncModeManual: 'Manual',
+        syncModeDisabled: 'Off',
+        modalModeAutoTitle: '⚡ Auto',
+        modalModeAutoDesc: 'Watches SaveData.bin',
+        modalModeManualTitle: '🖱️ Manual',
+        modalModeManualDesc: 'Only on Sync click',
+        modalModeDisabledTitle: '⛔ Off',
+        modalModeDisabledDesc: 'Paused indefinitely',
+        syncBtnLabel: 'Sync',
+        syncPauseQuickLabel: (mins) => `⏸️ ${mins}m`,
+        syncResumeQuickLabel: '▶️ Resume',
+        syncBadgeAuto: 'Auto',
+        syncBadgeManual: 'Manual',
+        syncBadgeOff: 'Off',
+        syncBadgePaused: (label) => `Paused ${label}`,
+        syncMetaNone: 'No save synced yet',
+        syncMetaTrainer: (ot, time) => `${ot || 'Trainer'} • ${time || '--:--'}`,
+        saveSyncPauseLabel: 'Temporary Pause',
+        saveSyncPauseCountdownActive: (label) => `Resumes in ${label}`,
+        saveSyncPauseCountdownReady: 'Watching actively',
+        btnPause15: '⏸️ 15 min',
+        btnPause30: '⏸️ 30 min',
+        btnPause60: '⏸️ 1h',
+        btnResumeSaveSync: '▶️ Resume',
+        saveSyncPathLabel: 'Ryujinx SaveData.bin Path',
+        saveSyncPathPlaceholder: 'C:\\Users\\...\\Ryujinx\\bis\\user\\save\\...\\SaveData.bin',
+        btnDetectSaves: '🔍 Auto-Detect',
+        btnBrowseSaveFile: '📂 Browse...',
+        summarySaveTrainerLabel: 'Trainer / Play Time',
+        summaryLastSyncLabel: 'Last Sync',
+        summaryOverridesLabel: 'Manual Overrides',
+        btnClearSyncOverrides: 'Clear',
+        saveSyncMergeHint: 'Smart Merge keeps your manual catches/unmarks untouched even when Auto Sync is enabled.',
+        btnModalSyncNowLabel: 'Sync Now (Smart Merge)',
+        btnModalSyncingLabel: 'Reading SaveData.bin...',
+        btnImportOneOffSaveLabel: 'Import Another .bin...',
+        btnModalFullResyncLabel: 'Full Resync (Overwrite)',
+        fullResyncConfirmText: 'Replace all manual catches and overrides with the exact Pokédex & boxes from SaveData.bin?',
+        btnCancelFullResync: 'Cancel',
+        btnConfirmFullResync: 'Confirm Overwrite',
+        detectedSaveSlotLabel: (emu, slot, time) => `${emu} • Slot ${slot || '?'} (${time})`,
+        toastSyncNoSaveFound: 'No Ryujinx SaveData.bin detected. Select one in Save Sync settings.',
+        toastSyncError: (msg) => `Save Sync error: ${msg}`,
+        toastSyncAdded: (added, total) => `Save synced: +${added} Pokémon (${total} total)`,
+        toastSyncUpToDate: (total) => `Save already up to date (${total} Pokémon)`,
+        toastSyncFullOverwrite: (total) => `Full resync complete! ${total} Pokémon loaded from save.`,
+        toastSyncModeChanged: (label) => `Save Sync mode: ${label}`,
+        toastSyncPaused: (mins) => `Auto-sync paused for ${mins} minutes`,
+        toastSyncResumed: 'Auto-sync resumed!',
+        toastSyncDetected: (count) => `${count} Ryujinx save(s) detected`,
+        toastSyncOverridesCleared: 'Manual sync overrides cleared',
+        toastResetPausedAuto: 'Catches reset. Auto-sync switched to Manual so your save does not overwrite.',
+        toastUploadBrowserHint: 'Select a SaveData.bin file to import.',
       },
       pt: {
         htmlLang: 'pt-BR',
@@ -1178,6 +1461,65 @@
         alertImportError: 'Erro ao importar backup: ',
         toastCatchesReset: 'Todas as capturas foram resetadas',
         toastLangChanged: 'Idioma alterado para Português',
+        // Emulator Save Sync (Ryujinx / PKLumiHex)
+        saveSyncTitle: 'Sync do Save (Ryujinx)',
+        saveSyncModalTitle: 'Sincronização com Save (Ryujinx)',
+        saveSyncModalSubtitle: 'Lê o SaveData.bin via PKLumiHex sem alterar o arquivo do jogo',
+        saveSyncModeLabel: 'Modo de Sincronização',
+        syncModeAuto: 'Auto',
+        syncModeManual: 'Manual',
+        syncModeDisabled: 'Deslig.',
+        modalModeAutoTitle: '⚡ Automático',
+        modalModeAutoDesc: 'Monitora o SaveData.bin',
+        modalModeManualTitle: '🖱️ Manual',
+        modalModeManualDesc: 'Só ao clicar em Sync',
+        modalModeDisabledTitle: '⛔ Desligado',
+        modalModeDisabledDesc: 'Desativado sem limite',
+        syncBtnLabel: 'Sync',
+        syncPauseQuickLabel: (mins) => `⏸️ ${mins}m`,
+        syncResumeQuickLabel: '▶️ Retomar',
+        syncBadgeAuto: 'Auto',
+        syncBadgeManual: 'Manual',
+        syncBadgeOff: 'Desligado',
+        syncBadgePaused: (label) => `Pausa ${label}`,
+        syncMetaNone: 'Nenhum save sincronizado',
+        syncMetaTrainer: (ot, time) => `${ot || 'Treinador'} • ${time || '--:--'}`,
+        saveSyncPauseLabel: 'Pausa Temporária',
+        saveSyncPauseCountdownActive: (label) => `Retoma em ${label}`,
+        saveSyncPauseCountdownReady: 'Monitorando ativamente',
+        btnPause15: '⏸️ 15 min',
+        btnPause30: '⏸️ 30 min',
+        btnPause60: '⏸️ 1h',
+        btnResumeSaveSync: '▶️ Retomar',
+        saveSyncPathLabel: 'Caminho do SaveData.bin (Ryujinx)',
+        saveSyncPathPlaceholder: 'C:\\Users\\...\\Ryujinx\\bis\\user\\save\\...\\SaveData.bin',
+        btnDetectSaves: '🔍 Detectar',
+        btnBrowseSaveFile: '📂 Procurar...',
+        summarySaveTrainerLabel: 'Treinador / Tempo',
+        summaryLastSyncLabel: 'Último Sync',
+        summaryOverridesLabel: 'Exceções Manuais',
+        btnClearSyncOverrides: 'Limpar',
+        saveSyncMergeHint: 'O Smart Merge preserva marcações e desmarcações manuais mesmo com o modo Automático ativo.',
+        btnModalSyncNowLabel: 'Sincronizar Agora (Smart Merge)',
+        btnModalSyncingLabel: 'Lendo SaveData.bin...',
+        btnImportOneOffSaveLabel: 'Importar Outro .bin...',
+        btnModalFullResyncLabel: 'Ressincronizar Tudo (Sobrescrever)',
+        fullResyncConfirmText: 'Substituir todas as capturas e exceções manuais pelo conteúdo exato do SaveData.bin?',
+        btnCancelFullResync: 'Cancelar',
+        btnConfirmFullResync: 'Confirmar Sobrescrita',
+        detectedSaveSlotLabel: (emu, slot, time) => `${emu} • Slot ${slot || '?'} (${time})`,
+        toastSyncNoSaveFound: 'Nenhum SaveData.bin do Ryujinx encontrado. Configure nas opções de Sync.',
+        toastSyncError: (msg) => `Erro no Save Sync: ${msg}`,
+        toastSyncAdded: (added, total) => `Save sincronizado: +${added} Pokémon (${total} no total)`,
+        toastSyncUpToDate: (total) => `Save já está atualizado (${total} Pokémon)`,
+        toastSyncFullOverwrite: (total) => `Ressincronização concluída! ${total} Pokémon carregados do save.`,
+        toastSyncModeChanged: (label) => `Modo do Save Sync: ${label}`,
+        toastSyncPaused: (mins) => `Sync automático pausado por ${mins} minutos`,
+        toastSyncResumed: 'Sync automático retomado!',
+        toastSyncDetected: (count) => `${count} save(s) do Ryujinx encontrado(s)`,
+        toastSyncOverridesCleared: 'Exceções manuais limpas',
+        toastResetPausedAuto: 'Capturas resetadas. Sync automático mudou para Manual para não sobrescrever.',
+        toastUploadBrowserHint: 'Selecione um arquivo SaveData.bin para importar.',
       },
     };
 
@@ -1198,6 +1540,28 @@
     // Unified Caught State + Per-Pokémon Caught Origin
     let caughtSpecies = new Set();
     let caughtOrigins = {}; // { [pokemonName]: { type: 'route'|'evolution'|'breeding'|'gift'|'trade'|'manual', location?: string, method?: string } }
+
+    // Emulator Save Sync State (Ryujinx / PKLumiHex)
+    function defaultSaveSyncState() {
+      return {
+        mode: 'manual', // 'auto' | 'manual' | 'disabled'
+        pausedUntil: null,
+        savePath: '',
+        autoDetected: false,
+        manualUnmarked: [],
+        manualOrigins: [],
+        lastSyncAt: null,
+        lastFileMtimeMs: 0,
+        lastTrainer: '',
+        lastPlayTime: '',
+      };
+    }
+    let saveSyncState = defaultSaveSyncState();
+    let isSaveSyncModalOpen = false;
+    let syncInFlight = false;
+    let syncVisualState = 'idle'; // 'idle' | 'syncing' | 'done'
+    let syncDoneTimer = null;
+    let autoDetectedOnce = false;
 
     // Pagination limits
     const PAGE_CHUNK = 48;
@@ -1381,6 +1745,63 @@
     const toastNotification = document.getElementById('toastNotification');
     const toastMessage = document.getElementById('toastMessage');
     const toastIcon = document.getElementById('toastIcon');
+
+    // Save Sync Elements
+    const headerSaveSyncBtn = document.getElementById('headerSaveSyncBtn');
+    const headerSaveSyncIcon = document.getElementById('headerSaveSyncIcon');
+    const headerSaveSyncLabel = document.getElementById('headerSaveSyncLabel');
+    const saveSyncSidemenuLabel = document.getElementById('saveSyncSidemenuLabel');
+    const saveSyncSidemenuBadge = document.getElementById('saveSyncSidemenuBadge');
+    const syncModeBtnAuto = document.getElementById('syncModeBtnAuto');
+    const syncModeBtnManual = document.getElementById('syncModeBtnManual');
+    const syncModeBtnDisabled = document.getElementById('syncModeBtnDisabled');
+    const btnSaveSyncNow = document.getElementById('btnSaveSyncNow');
+    const btnSaveSyncNowIcon = document.getElementById('btnSaveSyncNowIcon');
+    const btnSaveSyncNowLabel = document.getElementById('btnSaveSyncNowLabel');
+    const btnSaveSyncPauseQuick = document.getElementById('btnSaveSyncPauseQuick');
+    const btnSaveSyncPauseQuickLabel = document.getElementById('btnSaveSyncPauseQuickLabel');
+    const btnOpenSaveSyncModal = document.getElementById('btnOpenSaveSyncModal');
+    const saveSyncSidemenuMeta = document.getElementById('saveSyncSidemenuMeta');
+    const saveSyncModal = document.getElementById('saveSyncModal');
+    const btnCloseSaveSyncModal = document.getElementById('btnCloseSaveSyncModal');
+    const saveSyncModalTitle = document.getElementById('saveSyncModalTitle');
+    const saveSyncModalSubtitle = document.getElementById('saveSyncModalSubtitle');
+    const saveSyncModeLabel = document.getElementById('saveSyncModeLabel');
+    const modalModeAutoTitle = document.getElementById('modalModeAutoTitle');
+    const modalModeAutoDesc = document.getElementById('modalModeAutoDesc');
+    const modalModeManualTitle = document.getElementById('modalModeManualTitle');
+    const modalModeManualDesc = document.getElementById('modalModeManualDesc');
+    const modalModeDisabledTitle = document.getElementById('modalModeDisabledTitle');
+    const modalModeDisabledDesc = document.getElementById('modalModeDisabledDesc');
+    const saveSyncPauseSection = document.getElementById('saveSyncPauseSection');
+    const saveSyncPauseLabel = document.getElementById('saveSyncPauseLabel');
+    const saveSyncPauseCountdown = document.getElementById('saveSyncPauseCountdown');
+    const btnResumeSaveSync = document.getElementById('btnResumeSaveSync');
+    const saveSyncPathLabel = document.getElementById('saveSyncPathLabel');
+    const saveSyncPathInput = document.getElementById('saveSyncPathInput');
+    const btnDetectSaves = document.getElementById('btnDetectSaves');
+    const btnBrowseSaveFile = document.getElementById('btnBrowseSaveFile');
+    const detectedSavesContainer = document.getElementById('detectedSavesContainer');
+    const summarySaveTrainerLabel = document.getElementById('summarySaveTrainerLabel');
+    const summarySaveTrainerVal = document.getElementById('summarySaveTrainerVal');
+    const summaryLastSyncLabel = document.getElementById('summaryLastSyncLabel');
+    const summaryLastSyncVal = document.getElementById('summaryLastSyncVal');
+    const summaryOverridesLabel = document.getElementById('summaryOverridesLabel');
+    const summaryOverridesVal = document.getElementById('summaryOverridesVal');
+    const btnClearSyncOverrides = document.getElementById('btnClearSyncOverrides');
+    const saveSyncMergeHint = document.getElementById('saveSyncMergeHint');
+    const btnModalSyncNow = document.getElementById('btnModalSyncNow');
+    const btnModalSyncNowIcon = document.getElementById('btnModalSyncNowIcon');
+    const btnModalSyncNowLabel = document.getElementById('btnModalSyncNowLabel');
+    const btnImportOneOffSave = document.getElementById('btnImportOneOffSave');
+    const btnImportOneOffSaveLabel = document.getElementById('btnImportOneOffSaveLabel');
+    const btnModalFullResync = document.getElementById('btnModalFullResync');
+    const btnModalFullResyncLabel = document.getElementById('btnModalFullResyncLabel');
+    const saveBinFileInput = document.getElementById('saveBinFileInput');
+    const fullResyncConfirmBox = document.getElementById('fullResyncConfirmBox');
+    const fullResyncConfirmText = document.getElementById('fullResyncConfirmText');
+    const btnCancelFullResync = document.getElementById('btnCancelFullResync');
+    const btnConfirmFullResync = document.getElementById('btnConfirmFullResync');
 
     // Method badge visual theme configuration
     const METHOD_THEME = {
@@ -1717,6 +2138,43 @@
       footerTitle.innerHTML = s.footerTitle;
       footerSource.innerHTML = s.footerSource;
 
+      // Save Sync UI Translations
+      saveSyncSidemenuLabel.textContent = s.saveSyncTitle;
+      syncModeBtnAuto.textContent = s.syncModeAuto;
+      syncModeBtnManual.textContent = s.syncModeManual;
+      syncModeBtnDisabled.textContent = s.syncModeDisabled;
+      btnSaveSyncNowLabel.textContent = s.syncBtnLabel;
+      saveSyncModalTitle.textContent = s.saveSyncModalTitle;
+      saveSyncModalSubtitle.textContent = s.saveSyncModalSubtitle;
+      saveSyncModeLabel.textContent = s.saveSyncModeLabel;
+      modalModeAutoTitle.textContent = s.modalModeAutoTitle;
+      modalModeAutoDesc.textContent = s.modalModeAutoDesc;
+      modalModeManualTitle.textContent = s.modalModeManualTitle;
+      modalModeManualDesc.textContent = s.modalModeManualDesc;
+      modalModeDisabledTitle.textContent = s.modalModeDisabledTitle;
+      modalModeDisabledDesc.textContent = s.modalModeDisabledDesc;
+      saveSyncPauseLabel.textContent = s.saveSyncPauseLabel;
+      const pauseBtns = document.querySelectorAll('.save-sync-pause-btn');
+      if (pauseBtns[0]) pauseBtns[0].textContent = s.btnPause15;
+      if (pauseBtns[1]) pauseBtns[1].textContent = s.btnPause30;
+      if (pauseBtns[2]) pauseBtns[2].textContent = s.btnPause60;
+      btnResumeSaveSync.textContent = s.btnResumeSaveSync;
+      saveSyncPathLabel.textContent = s.saveSyncPathLabel;
+      saveSyncPathInput.placeholder = s.saveSyncPathPlaceholder;
+      btnDetectSaves.textContent = s.btnDetectSaves;
+      btnBrowseSaveFile.textContent = s.btnBrowseSaveFile;
+      summarySaveTrainerLabel.textContent = s.summarySaveTrainerLabel;
+      summaryLastSyncLabel.textContent = s.summaryLastSyncLabel;
+      summaryOverridesLabel.textContent = s.summaryOverridesLabel;
+      btnClearSyncOverrides.textContent = s.btnClearSyncOverrides;
+      saveSyncMergeHint.textContent = s.saveSyncMergeHint;
+      btnImportOneOffSaveLabel.textContent = s.btnImportOneOffSaveLabel;
+      btnModalFullResyncLabel.textContent = s.btnModalFullResyncLabel;
+      fullResyncConfirmText.textContent = s.fullResyncConfirmText;
+      btnCancelFullResync.textContent = s.btnCancelFullResync;
+      btnConfirmFullResync.textContent = s.btnConfirmFullResync;
+      renderSaveSyncUI();
+
       syncLangButtonsUI();
       updateClock();
 
@@ -1798,16 +2256,28 @@
       }
     }
 
-    // Sprite URLs Generator (prefers precomputed TeamLumi/Showdown URLs from luminescent_pokedex.json)
-    function getSpriteUrls(pokemonName, id) {
+    // Sprite URLs Generator (prefers fast GitHub/PokeAPI/TeamLumi CDN over Showdown to avoid timeouts)
+    function pickFastSpritePair(primary, fallback) {
+      const p = primary || '';
+      const f = fallback || '';
+      const isPrimarySlow = p.includes('play.pokemonshowdown.com');
+      const isFallbackFast = f.includes('raw.githubusercontent.com');
+      const chosenPrimary = (isPrimarySlow && isFallbackFast) ? f : (p || f);
+      const chosenFallback = (isPrimarySlow && isFallbackFast) ? p : (p ? f : '');
+      return {
+        primaryUrl: chosenPrimary,
+        fallbackUrl: chosenFallback,
+        smoothArt: chosenPrimary.endsWith('.webp')
+      };
+    }
+
+    function getSpriteUrls(pokemonName, id, explicitPrimary = '', explicitFallback = '') {
       const dexEntry = pokedexByName.get(pokemonName);
-      if (dexEntry && dexEntry.spriteUrl) {
-        const isSmooth = dexEntry.spriteUrl.endsWith('.webp');
-        return {
-          primaryUrl: dexEntry.spriteUrl,
-          fallbackUrl: dexEntry.fallbackSpriteUrl || '',
-          smoothArt: isSmooth
-        };
+      if (dexEntry && (dexEntry.spriteUrl || dexEntry.fallbackSpriteUrl)) {
+        return pickFastSpritePair(dexEntry.spriteUrl, dexEntry.fallbackSpriteUrl);
+      }
+      if (explicitPrimary || explicitFallback) {
+        return pickFastSpritePair(explicitPrimary, explicitFallback);
       }
 
       let slug = pokemonName.toLowerCase()
@@ -1825,7 +2295,7 @@
 
       const showdownUrl = `https://play.pokemonshowdown.com/sprites/gen5/${slug}.png`;
       const pokeApiUrl = id ? `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png` : '';
-      return { primaryUrl: showdownUrl, fallbackUrl: pokeApiUrl, smoothArt: false };
+      return pickFastSpritePair(pokeApiUrl || showdownUrl, pokeApiUrl ? showdownUrl : '');
     }
 
     function sanitizeOriginsMap(raw) {
@@ -1898,6 +2368,16 @@
         } catch (e) { }
       }
 
+      if (backendState.exists && backendState.saveSync && typeof backendState.saveSync === 'object') {
+        saveSyncState = sanitizeSaveSyncState(backendState.saveSync);
+        try {
+          localStorage.setItem(STORAGE_SAVE_SYNC_KEY, JSON.stringify(saveSyncState));
+        } catch (e) { }
+      } else if (saveSyncState.savePath || saveSyncState.lastSyncAt || saveSyncState.mode !== 'manual') {
+        syncStateToBackend({ saveSync: saveSyncState });
+      }
+      renderSaveSyncUI();
+
       if (dataLoaded) {
         syncFilterUI();
         syncDexFilterUI();
@@ -1951,6 +2431,15 @@
       try {
         storedLang = normalizeLang(localStorage.getItem(STORAGE_LANG_KEY));
       } catch (e) { }
+
+      try {
+        const rawSync = localStorage.getItem(STORAGE_SAVE_SYNC_KEY);
+        if (rawSync) {
+          saveSyncState = sanitizeSaveSyncState(JSON.parse(rawSync));
+        }
+      } catch (e) {
+        console.error('Error loading saveSync state:', e);
+      }
 
       const urlLang = normalizeLang(new URLSearchParams(window.location.search).get('lang'));
       currentLang = urlLang || storedLang || prefLang || DEFAULT_LANG;
@@ -2006,6 +2495,7 @@
         method: method || 'Walking',
         updatedAt: new Date().toISOString()
       };
+      trackManualCatchEdit(pokemonName);
       const dispLoc = formatLocationName(location, currentLang);
       if (isTransfer) {
         showToast(s.toastOriginUpdated(pokemonName, dispLoc), '📍');
@@ -2019,6 +2509,7 @@
       const s = strings();
       caughtSpecies.delete(pokemonName);
       delete caughtOrigins[pokemonName];
+      trackManualUnmarkEdit(pokemonName);
       showToast(s.toastUnmarked(pokemonName), '○');
       refreshAfterCatchChange();
     }
@@ -2035,6 +2526,7 @@
         type: defaultType,
         updatedAt: new Date().toISOString()
       };
+      trackManualCatchEdit(pokemonName);
       showToast(s.toastCaughtDex(pokemonName, formatOriginDisplay(pokemonName, false)), '✅');
       refreshAfterCatchChange();
     }
@@ -2053,10 +2545,584 @@
         ...originPayload,
         updatedAt: new Date().toISOString()
       };
+      trackManualCatchEdit(pokemonName);
       const disp = formatOriginDisplay(pokemonName, false);
       showToast(wasCaught ? s.toastOriginUpdated(pokemonName, disp) : s.toastCaughtDex(pokemonName, disp), '✅');
       refreshAfterCatchChange();
     }
+
+    // =========================================================
+    // EMULATOR SAVE SYNC ENGINE (Ryujinx + PKLumiHex)
+    // =========================================================
+
+    function sanitizeSaveSyncState(raw) {
+      const base = defaultSaveSyncState();
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+      if (raw.mode === 'auto' || raw.mode === 'manual' || raw.mode === 'disabled') {
+        base.mode = raw.mode;
+      }
+      if (typeof raw.pausedUntil === 'number' && Number.isFinite(raw.pausedUntil) && raw.pausedUntil > 0) {
+        base.pausedUntil = Math.floor(raw.pausedUntil);
+      }
+      if (typeof raw.savePath === 'string') {
+        base.savePath = raw.savePath.trim();
+      }
+      base.autoDetected = Boolean(raw.autoDetected);
+      if (Array.isArray(raw.manualUnmarked)) {
+        base.manualUnmarked = Array.from(new Set(raw.manualUnmarked.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim())));
+      }
+      if (Array.isArray(raw.manualOrigins)) {
+        base.manualOrigins = Array.from(new Set(raw.manualOrigins.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim())));
+      }
+      if (typeof raw.lastSyncAt === 'string' && raw.lastSyncAt.trim()) {
+        base.lastSyncAt = raw.lastSyncAt.trim();
+      }
+      if (typeof raw.lastFileMtimeMs === 'number' && Number.isFinite(raw.lastFileMtimeMs) && raw.lastFileMtimeMs >= 0) {
+        base.lastFileMtimeMs = Math.floor(raw.lastFileMtimeMs);
+      }
+      if (typeof raw.lastTrainer === 'string') {
+        base.lastTrainer = raw.lastTrainer.trim();
+      }
+      if (typeof raw.lastPlayTime === 'string') {
+        base.lastPlayTime = raw.lastPlayTime.trim();
+      }
+      return base;
+    }
+
+    function saveSaveSyncState(syncBackend = true) {
+      try {
+        localStorage.setItem(STORAGE_SAVE_SYNC_KEY, JSON.stringify(saveSyncState));
+      } catch (e) {
+        console.error('Error saving saveSync state:', e);
+      }
+      if (syncBackend) {
+        syncStateToBackend({ saveSync: saveSyncState });
+      }
+    }
+
+    function isSaveSyncActiveContext() {
+      return saveSyncState.mode !== 'disabled' || Boolean(saveSyncState.savePath) || Boolean(saveSyncState.lastSyncAt);
+    }
+
+    function trackManualCatchEdit(pokemonName) {
+      if (!pokemonName || !isSaveSyncActiveContext()) return;
+      let changed = false;
+      if (saveSyncState.manualUnmarked.includes(pokemonName)) {
+        saveSyncState.manualUnmarked = saveSyncState.manualUnmarked.filter(n => n !== pokemonName);
+        changed = true;
+      }
+      if (!saveSyncState.manualOrigins.includes(pokemonName)) {
+        saveSyncState.manualOrigins.push(pokemonName);
+        changed = true;
+      }
+      if (changed) {
+        saveSaveSyncState();
+        renderSaveSyncUI();
+      }
+    }
+
+    function trackManualUnmarkEdit(pokemonName) {
+      if (!pokemonName || !isSaveSyncActiveContext()) return;
+      let changed = false;
+      if (!saveSyncState.manualUnmarked.includes(pokemonName)) {
+        saveSyncState.manualUnmarked.push(pokemonName);
+        changed = true;
+      }
+      if (saveSyncState.manualOrigins.includes(pokemonName)) {
+        saveSyncState.manualOrigins = saveSyncState.manualOrigins.filter(n => n !== pokemonName);
+        changed = true;
+      }
+      if (changed) {
+        saveSaveSyncState();
+        renderSaveSyncUI();
+      }
+    }
+
+    function isSaveSyncPaused() {
+      return saveSyncState.mode === 'auto'
+        && typeof saveSyncState.pausedUntil === 'number'
+        && saveSyncState.pausedUntil > Date.now();
+    }
+
+    function formatRemainingPause(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      if (mins >= 60) {
+        const hrs = Math.floor(mins / 60);
+        const remMins = mins % 60;
+        return remMins > 0 ? `${hrs}h${remMins}m` : `${hrs}h`;
+      }
+      if (mins > 0) return `${mins}m${String(secs).padStart(2, '0')}s`;
+      return `${secs}s`;
+    }
+
+    function formatRemainingPauseShort(ms) {
+      const totalMins = Math.max(1, Math.ceil(ms / 60000));
+      return `${totalMins}m`;
+    }
+
+    function markSyncDoneVisual() {
+      clearTimeout(syncDoneTimer);
+      syncVisualState = 'done';
+      renderSaveSyncUI();
+      syncDoneTimer = setTimeout(() => {
+        if (!syncInFlight) {
+          syncVisualState = 'idle';
+          renderSaveSyncUI();
+        }
+      }, 2800);
+    }
+
+    function renderSaveSyncUI() {
+      const s = strings();
+      const mode = saveSyncState.mode;
+      const paused = isSaveSyncPaused();
+      const remMs = paused ? (saveSyncState.pausedUntil - Date.now()) : 0;
+
+      // Sidemenu & Modal mode button active styles
+      document.querySelectorAll('.save-sync-mode-btn').forEach(btn => {
+        const active = btn.dataset.syncMode === mode;
+        btn.className = 'save-sync-mode-btn py-1 px-1.5 rounded-md transition-all cursor-pointer border ' + (
+          active
+            ? (mode === 'auto'
+                ? 'bg-emerald-950/90 border-emerald-600/70 text-emerald-300 shadow-sm'
+                : mode === 'manual'
+                  ? 'bg-cyan-950/90 border-cyan-600/70 text-cyan-300 shadow-sm'
+                  : 'bg-slate-800 border-slate-600 text-slate-200 shadow-sm')
+            : 'border-transparent text-slate-400 hover:text-white'
+        );
+      });
+
+      document.querySelectorAll('.save-sync-modal-mode-btn').forEach(btn => {
+        const active = btn.dataset.syncMode === mode;
+        btn.className = 'save-sync-modal-mode-btn p-2.5 rounded-xl border text-left transition-all cursor-pointer ' + (
+          active
+            ? 'bg-cyan-950/50 border-cyan-500/80 text-white shadow-md shadow-cyan-500/10'
+            : 'bg-slate-900/70 border-slate-800 text-slate-300 hover:border-slate-700'
+        );
+      });
+
+      // Badge text & color
+      let badgeText = s.syncBadgeManual;
+      let badgeCls = 'bg-cyan-950/80 text-cyan-300 border-cyan-700/60';
+      if (mode === 'disabled') {
+        badgeText = s.syncBadgeOff;
+        badgeCls = 'bg-slate-800 text-slate-400 border-slate-700';
+      } else if (mode === 'auto' && paused) {
+        badgeText = s.syncBadgePaused(formatRemainingPauseShort(remMs));
+        badgeCls = 'bg-amber-950/80 text-amber-300 border-amber-700/60';
+      } else if (mode === 'auto') {
+        badgeText = s.syncBadgeAuto;
+        badgeCls = 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60';
+      }
+
+      saveSyncSidemenuBadge.textContent = badgeText;
+      saveSyncSidemenuBadge.className = `shrink-0 px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${badgeCls}`;
+
+      // Sidemenu Quick Pause button
+      if (mode === 'auto') {
+        btnSaveSyncPauseQuick.classList.remove('hidden');
+        btnSaveSyncPauseQuickLabel.textContent = paused ? s.syncResumeQuickLabel : s.syncPauseQuickLabel(30);
+      } else {
+        btnSaveSyncPauseQuick.classList.add('hidden');
+      }
+
+      // Header status chip
+      const showHeaderChip = syncInFlight || syncVisualState === 'done' || mode === 'auto' || Boolean(saveSyncState.lastSyncAt);
+      if (showHeaderChip) {
+        headerSaveSyncBtn.classList.remove('hidden');
+        if (syncInFlight) {
+          headerSaveSyncIcon.textContent = 'progress_activity';
+          headerSaveSyncIcon.className = 'material-symbols-rounded text-[15px] animate-spin text-cyan-300';
+        } else if (syncVisualState === 'done') {
+          headerSaveSyncIcon.textContent = 'check_circle';
+          headerSaveSyncIcon.className = 'material-symbols-rounded text-[15px] text-emerald-400 sync-pop-in';
+        } else if (paused) {
+          headerSaveSyncIcon.textContent = 'pause_circle';
+          headerSaveSyncIcon.className = 'material-symbols-rounded text-[15px]';
+        } else if (mode === 'disabled') {
+          headerSaveSyncIcon.textContent = 'sync_disabled';
+          headerSaveSyncIcon.className = 'material-symbols-rounded text-[15px]';
+        } else {
+          headerSaveSyncIcon.textContent = 'sync';
+          headerSaveSyncIcon.className = 'material-symbols-rounded text-[15px]';
+        }
+        headerSaveSyncLabel.textContent = badgeText;
+        headerSaveSyncBtn.className = `px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all flex items-center gap-1.5 shadow-sm cursor-pointer ${badgeCls}`;
+      } else {
+        headerSaveSyncBtn.classList.add('hidden');
+      }
+
+      // Sidemenu metadata line
+      if (saveSyncState.lastSyncAt) {
+        saveSyncSidemenuMeta.textContent = s.syncMetaTrainer(saveSyncState.lastTrainer, saveSyncState.lastPlayTime);
+      } else if (saveSyncState.savePath) {
+        const parts = saveSyncState.savePath.split(/[/\\]/);
+        saveSyncSidemenuMeta.textContent = parts.slice(-2).join('/');
+      } else {
+        saveSyncSidemenuMeta.textContent = s.syncMetaNone;
+      }
+
+      // Modal pause section
+      if (mode === 'auto') {
+        saveSyncPauseSection.classList.remove('hidden');
+        if (paused) {
+          saveSyncPauseCountdown.textContent = s.saveSyncPauseCountdownActive(formatRemainingPause(remMs));
+          saveSyncPauseCountdown.className = 'text-[11px] font-mono font-bold text-amber-300';
+          btnResumeSaveSync.classList.remove('hidden');
+        } else {
+          saveSyncPauseCountdown.textContent = s.saveSyncPauseCountdownReady;
+          saveSyncPauseCountdown.className = 'text-[11px] font-mono font-semibold text-emerald-400';
+          btnResumeSaveSync.classList.add('hidden');
+        }
+      } else {
+        saveSyncPauseSection.classList.add('hidden');
+      }
+
+      // Modal path & summary
+      if (document.activeElement !== saveSyncPathInput) {
+        saveSyncPathInput.value = saveSyncState.savePath || '';
+      }
+      summarySaveTrainerVal.textContent = (saveSyncState.lastTrainer || saveSyncState.lastPlayTime)
+        ? `${saveSyncState.lastTrainer || '—'} (${saveSyncState.lastPlayTime || '--:--'})`
+        : '—';
+      if (saveSyncState.lastSyncAt) {
+        try {
+          const dt = new Date(saveSyncState.lastSyncAt);
+          summaryLastSyncVal.textContent = dt.toLocaleTimeString(currentLang === 'pt' ? 'pt-BR' : 'en-US');
+        } catch (e) {
+          summaryLastSyncVal.textContent = saveSyncState.lastSyncAt;
+        }
+      } else {
+        summaryLastSyncVal.textContent = '—';
+      }
+
+      const overrideCount = saveSyncState.manualUnmarked.length + saveSyncState.manualOrigins.length;
+      summaryOverridesVal.textContent = String(overrideCount);
+      btnClearSyncOverrides.classList.toggle('hidden', overrideCount === 0);
+
+      // Sync button loading & completion animation (Material Symbols)
+      btnSaveSyncNow.disabled = syncInFlight;
+      btnModalSyncNow.disabled = syncInFlight;
+      btnModalSyncNowLabel.textContent = syncInFlight ? s.btnModalSyncingLabel : s.btnModalSyncNowLabel;
+
+      if (syncInFlight) {
+        btnSaveSyncNowIcon.textContent = 'progress_activity';
+        btnSaveSyncNowIcon.className = 'material-symbols-rounded text-[15px] animate-spin text-cyan-300';
+        btnModalSyncNowIcon.textContent = 'progress_activity';
+        btnModalSyncNowIcon.className = 'material-symbols-rounded text-[17px] animate-spin text-white';
+      } else if (syncVisualState === 'done') {
+        btnSaveSyncNowIcon.textContent = 'check_circle';
+        btnSaveSyncNowIcon.className = 'material-symbols-rounded text-[15px] text-emerald-400 sync-pop-in';
+        btnModalSyncNowIcon.textContent = 'check_circle';
+        btnModalSyncNowIcon.className = 'material-symbols-rounded text-[17px] text-emerald-300 sync-pop-in';
+      } else {
+        btnSaveSyncNowIcon.textContent = 'sync';
+        btnSaveSyncNowIcon.className = 'material-symbols-rounded text-[15px]';
+        btnModalSyncNowIcon.textContent = 'sync';
+        btnModalSyncNowIcon.className = 'material-symbols-rounded text-[17px]';
+      }
+    }
+
+    function openSaveSyncModal() {
+      isSaveSyncModalOpen = true;
+      fullResyncConfirmBox.classList.add('hidden');
+      saveSyncModal.classList.remove('hidden');
+      renderSaveSyncUI();
+      if (!saveSyncState.savePath && !autoDetectedOnce) {
+        autoDetectRyujinxSaves({ silent: true });
+      }
+    }
+
+    function closeSaveSyncModal() {
+      isSaveSyncModalOpen = false;
+      fullResyncConfirmBox.classList.add('hidden');
+      saveSyncModal.classList.add('hidden');
+    }
+
+    async function detectSavesBackend() {
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.detect_saves === 'function') {
+        return await window.pywebview.api.detect_saves();
+      }
+      const res = await fetch('./api/save-sync/detect', { cache: 'no-store' });
+      return await res.json();
+    }
+
+    async function checkSaveStatusBackend(savePath) {
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.check_save_status === 'function') {
+        return await window.pywebview.api.check_save_status(savePath || '');
+      }
+      const res = await fetch(`./api/save-sync/status?path=${encodeURIComponent(savePath || '')}`, { cache: 'no-store' });
+      return await res.json();
+    }
+
+    async function parseSaveBackend(savePath) {
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.sync_save === 'function') {
+        return await window.pywebview.api.sync_save(savePath || '');
+      }
+      const res = await fetch('./api/save-sync/parse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ savePath: savePath || '' })
+      });
+      return await res.json();
+    }
+
+    async function uploadSaveFileBackend(file) {
+      const arrayBuffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(arrayBuffer);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+      }
+      const dataBase64 = btoa(binary);
+      const res = await fetch('./api/save-sync/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileName: file.name, dataBase64 })
+      });
+      return await res.json();
+    }
+
+    function renderDetectedSavesList(saves) {
+      const s = strings();
+      if (!Array.isArray(saves) || saves.length === 0) {
+        detectedSavesContainer.classList.add('hidden');
+        detectedSavesContainer.innerHTML = '';
+        return;
+      }
+      detectedSavesContainer.classList.remove('hidden');
+      detectedSavesContainer.innerHTML = saves.map(item => {
+        const dtStr = item.mtimeMs
+          ? new Date(item.mtimeMs).toLocaleString(currentLang === 'pt' ? 'pt-BR' : 'en-US')
+          : '';
+        const label = s.detectedSaveSlotLabel(item.emulator || 'Ryujinx', item.slot, dtStr);
+        return `
+          <button type="button" data-detected-path="${escapeAttr(item.activePath)}"
+            class="detected-save-option w-full px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-600/60 text-left transition-colors cursor-pointer">
+            <div class="text-[11px] font-semibold text-cyan-300">${escapeAttr(label)}</div>
+            <div class="text-[10px] font-mono text-slate-400 truncate">${escapeAttr(item.activePath)}</div>
+          </button>
+        `;
+      }).join('');
+
+      detectedSavesContainer.querySelectorAll('.detected-save-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const picked = btn.dataset.detectedPath || '';
+          saveSyncState.savePath = picked;
+          saveSyncState.autoDetected = true;
+          saveSyncState.lastFileMtimeMs = 0;
+          saveSyncPathInput.value = picked;
+          saveSaveSyncState();
+          renderSaveSyncUI();
+        });
+      });
+    }
+
+    async function autoDetectRyujinxSaves(options = {}) {
+      const { silent = false } = options;
+      const s = strings();
+      autoDetectedOnce = true;
+      try {
+        const res = await detectSavesBackend();
+        const saves = Array.isArray(res && res.saves) ? res.saves : [];
+        renderDetectedSavesList(saves);
+        if (saves.length > 0) {
+          if (!saveSyncState.savePath) {
+            saveSyncState.savePath = saves[0].activePath;
+            saveSyncState.autoDetected = true;
+            saveSaveSyncState();
+          }
+          renderSaveSyncUI();
+          if (!silent) showToast(s.toastSyncDetected(saves.length), '🔍');
+          return saves[0].activePath;
+        }
+        if (!silent) showToast(s.toastSyncNoSaveFound, '⚠️');
+        return '';
+      } catch (e) {
+        if (!silent) showToast(s.toastSyncError(e.message), '⚠️');
+        return '';
+      }
+    }
+
+    function applyParsedSavePayload(result, options = {}) {
+      const { overwrite = false, silentIfNoChanges = false, isOneOffUpload = false } = options;
+      const s = strings();
+      const saveCaught = Array.isArray(result.caught) ? result.caught : [];
+      const saveOrigins = sanitizeOriginsMap(result.origins || {});
+      const nowIso = new Date().toISOString();
+
+      let addedCount = 0;
+      let updatedOriginsCount = 0;
+
+      if (overwrite) {
+        saveSyncState.manualUnmarked = [];
+        saveSyncState.manualOrigins = [];
+        caughtSpecies = new Set(saveCaught);
+        caughtOrigins = {};
+        saveCaught.forEach(mon => {
+          const info = saveOrigins[mon] || { type: getDefaultDexOriginType(mon) };
+          caughtOrigins[mon] = { ...info, updatedAt: nowIso };
+        });
+        addedCount = caughtSpecies.size;
+      } else {
+        const unmarkedSet = new Set(saveSyncState.manualUnmarked);
+        const manualOriginSet = new Set(saveSyncState.manualOrigins);
+
+        saveCaught.forEach(mon => {
+          if (unmarkedSet.has(mon)) return;
+          const incomingOrigin = saveOrigins[mon] || { type: getDefaultDexOriginType(mon) };
+
+          if (!caughtSpecies.has(mon)) {
+            caughtSpecies.add(mon);
+            caughtOrigins[mon] = { ...incomingOrigin, updatedAt: nowIso };
+            addedCount++;
+          } else if (!manualOriginSet.has(mon)) {
+            const cur = caughtOrigins[mon];
+            const isCurGeneric = !cur || !cur.type || cur.type === 'manual';
+            const isIncomingSpecific = incomingOrigin.type && incomingOrigin.type !== 'manual';
+            if (isCurGeneric && isIncomingSpecific) {
+              caughtOrigins[mon] = { ...incomingOrigin, updatedAt: nowIso };
+              updatedOriginsCount++;
+            }
+          }
+        });
+      }
+
+      if (!isOneOffUpload && result.activePath && !saveSyncState.savePath) {
+        saveSyncState.savePath = result.activePath;
+      }
+      saveSyncState.lastSyncAt = nowIso;
+      if (!isOneOffUpload && typeof result.mtimeMs === 'number' && result.mtimeMs > 0) {
+        saveSyncState.lastFileMtimeMs = result.mtimeMs;
+      }
+      if (typeof result.trainerName === 'string') {
+        saveSyncState.lastTrainer = result.trainerName;
+      }
+      if (typeof result.playTime === 'string') {
+        saveSyncState.lastPlayTime = result.playTime;
+      }
+
+      saveSaveSyncState();
+      refreshAfterCatchChange();
+      markSyncDoneVisual();
+
+      if (overwrite) {
+        showToast(s.toastSyncFullOverwrite(caughtSpecies.size), '🔄');
+      } else if (addedCount > 0 || updatedOriginsCount > 0) {
+        showToast(s.toastSyncAdded(addedCount, caughtSpecies.size), '🎮');
+      } else if (!silentIfNoChanges) {
+        showToast(s.toastSyncUpToDate(caughtSpecies.size), '✅');
+      }
+    }
+
+    async function syncFromConfiguredSave(options = {}) {
+      const { overwrite = false, silentIfNoChanges = false, isAuto = false } = options;
+      if (syncInFlight) return false;
+      const s = strings();
+
+      let targetPath = (saveSyncState.savePath || '').trim();
+      if (!targetPath) {
+        targetPath = await autoDetectRyujinxSaves({ silent: true });
+        if (!targetPath) {
+          if (!isAuto) {
+            showToast(s.toastSyncNoSaveFound, '⚠️');
+            openSaveSyncModal();
+          }
+          return false;
+        }
+      }
+
+      syncInFlight = true;
+      renderSaveSyncUI();
+      try {
+        const result = await parseSaveBackend(targetPath);
+        if (!result || !result.ok) {
+          if (!isAuto) {
+            showToast(s.toastSyncError((result && result.error) || 'Unknown error'), '⚠️');
+          }
+          return false;
+        }
+        applyParsedSavePayload(result, { overwrite, silentIfNoChanges, isOneOffUpload: false });
+        return true;
+      } catch (e) {
+        if (!isAuto) {
+          showToast(s.toastSyncError(e.message), '⚠️');
+        }
+        return false;
+      } finally {
+        syncInFlight = false;
+        renderSaveSyncUI();
+      }
+    }
+
+    function setSaveSyncMode(mode) {
+      if (mode !== 'auto' && mode !== 'manual' && mode !== 'disabled') return;
+      const s = strings();
+      saveSyncState.mode = mode;
+      if (mode !== 'auto') {
+        saveSyncState.pausedUntil = null;
+      }
+      saveSaveSyncState();
+      renderSaveSyncUI();
+      const label = mode === 'auto' ? s.syncBadgeAuto : (mode === 'manual' ? s.syncBadgeManual : s.syncBadgeOff);
+      showToast(s.toastSyncModeChanged(label), '🎮');
+      if (mode === 'auto' && dataLoaded) {
+        syncFromConfiguredSave({ silentIfNoChanges: false, isAuto: false });
+      }
+    }
+
+    function pauseSaveSync(minutes) {
+      const mins = Number(minutes) || 30;
+      const s = strings();
+      saveSyncState.mode = 'auto';
+      saveSyncState.pausedUntil = Date.now() + mins * 60 * 1000;
+      saveSaveSyncState();
+      renderSaveSyncUI();
+      showToast(s.toastSyncPaused(mins), '⏸️');
+    }
+
+    function resumeSaveSync() {
+      const s = strings();
+      saveSyncState.pausedUntil = null;
+      saveSaveSyncState();
+      renderSaveSyncUI();
+      showToast(s.toastSyncResumed, '▶️');
+      if (dataLoaded && saveSyncState.mode === 'auto') {
+        syncFromConfiguredSave({ silentIfNoChanges: true, isAuto: true });
+      }
+    }
+
+    // Auto-watch loop (every 4s) + temporary pause countdown updater (every 1s)
+    setInterval(() => {
+      if (saveSyncState.mode === 'auto' && typeof saveSyncState.pausedUntil === 'number') {
+        if (Date.now() >= saveSyncState.pausedUntil) {
+          saveSyncState.pausedUntil = null;
+          saveSaveSyncState();
+          renderSaveSyncUI();
+          showToast(strings().toastSyncResumed, '▶️');
+        } else {
+          renderSaveSyncUI();
+        }
+      }
+    }, 1000);
+
+    setInterval(async () => {
+      if (!dataLoaded || saveSyncState.mode !== 'auto' || isSaveSyncPaused() || syncInFlight) return;
+      try {
+        if (!saveSyncState.savePath && !autoDetectedOnce) {
+          await autoDetectRyujinxSaves({ silent: true });
+        }
+        const status = await checkSaveStatusBackend(saveSyncState.savePath);
+        if (status && status.ok && status.exists && status.mtimeMs > (saveSyncState.lastFileMtimeMs || 0)) {
+          await syncFromConfiguredSave({ silentIfNoChanges: true, isAuto: true });
+        }
+      } catch (e) {
+        // Ignore transient polling errors
+      }
+    }, 4000);
 
     // Update Global Bar, Contextual 2nd Bar, and Sidemenu Counters
     function updateProgressCounters() {
@@ -2565,6 +3631,7 @@
                     alt="${escapeAttr(item.pokemon)}"
                     class="sprite-img ${smoothArt ? 'smooth-art' : ''} max-w-full max-h-full object-contain"
                     loading="lazy"
+                    decoding="async"
                     onerror="this.onerror=null; this.src='${escapeAttr(fallbackUrl)}'; if(!this.src) this.style.display='none';"
                   />
                 </div>
@@ -2685,7 +3752,9 @@
       let html = '';
       itemsToShow.forEach(entry => {
         const isCaught = caughtSpecies.has(entry.pokemon);
-        const isSmooth = (entry.spriteUrl || '').endsWith('.webp');
+        const { primaryUrl: dexPrimaryUrl, fallbackUrl: dexFallbackUrl, smoothArt: isSmooth } = getSpriteUrls(
+          entry.pokemon, entry.dexId, entry.spriteUrl, entry.fallbackSpriteUrl
+        );
 
         // Form badge if non-base
         let formBadgeHtml = '';
@@ -2774,11 +3843,12 @@
                 class="flex items-center gap-3 cursor-pointer">
                 <div class="w-14 h-14 shrink-0 bg-slate-950/90 rounded-xl border border-slate-800 flex items-center justify-center p-1 group-hover:scale-105 transition-transform shadow-inner">
                   <img
-                    src="${escapeAttr(entry.spriteUrl)}"
+                    src="${escapeAttr(dexPrimaryUrl)}"
                     alt="${escapeAttr(entry.pokemon)}"
                     class="sprite-img ${isSmooth ? 'smooth-art' : ''} max-w-full max-h-full object-contain"
                     loading="lazy"
-                    onerror="this.onerror=null; this.src='${escapeAttr(entry.fallbackSpriteUrl || '')}'; if(!this.src) this.style.display='none';"
+                    decoding="async"
+                    onerror="this.onerror=null; this.src='${escapeAttr(dexFallbackUrl)}'; if(!this.src) this.style.display='none';"
                   />
                 </div>
                 <div class="flex-grow min-w-0">
@@ -2807,7 +3877,9 @@
     function renderEvoTreeHtml(node, currentPokemonName) {
       const isCurrent = node.pokemon === currentPokemonName;
       const isNodeCaught = caughtSpecies.has(node.pokemon);
-      const isSmooth = (node.spriteUrl || '').endsWith('.webp');
+      const { primaryUrl: nodePrimaryUrl, fallbackUrl: nodeFallbackUrl, smoothArt: isSmooth } = getSpriteUrls(
+        node.pokemon, node.dexId, node.spriteUrl, node.fallbackSpriteUrl
+      );
       const nodeCardCls = isCurrent
         ? 'border-cyan-500/70 bg-cyan-950/30 ring-1 ring-cyan-500/40'
         : (isNodeCaught ? 'border-emerald-700/60 bg-slate-900/90 hover:border-cyan-500/50' : 'border-slate-800 bg-slate-950/80 hover:border-slate-600');
@@ -2816,9 +3888,11 @@
         <button type="button" data-action="open-detail" data-pokemon="${escapeAttr(node.pokemon)}"
           class="p-2 rounded-xl border ${nodeCardCls} transition-all flex items-center gap-2 text-left shrink-0 cursor-pointer">
           <div class="w-10 h-10 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center p-0.5 shrink-0">
-            <img src="${escapeAttr(node.spriteUrl)}" alt="${escapeAttr(node.pokemon)}"
+            <img src="${escapeAttr(nodePrimaryUrl)}" alt="${escapeAttr(node.pokemon)}"
               class="sprite-img ${isSmooth ? 'smooth-art' : ''} max-w-full max-h-full object-contain"
-              onerror="this.onerror=null; this.src='${escapeAttr(node.fallbackSpriteUrl || '')}';" />
+              loading="lazy"
+              decoding="async"
+              onerror="this.onerror=null; this.src='${escapeAttr(nodeFallbackUrl)}';" />
           </div>
           <div class="min-w-0 pr-1">
             <div class="text-[10px] font-mono text-slate-400 flex items-center gap-1">
@@ -2873,7 +3947,9 @@
       const isCaught = caughtSpecies.has(pokemonName);
       const origin = caughtOrigins[pokemonName];
       const monEncounters = encountersByPokemon.get(pokemonName) || [];
-      const isSmooth = (entry.spriteUrl || '').endsWith('.webp');
+      const { primaryUrl: modalPrimaryUrl, fallbackUrl: modalFallbackUrl, smoothArt: isSmooth } = getSpriteUrls(
+        entry.pokemon, entry.dexId, entry.spriteUrl, entry.fallbackSpriteUrl
+      );
 
       let formBadgeHtml = '';
       if (entry.formCategory && entry.formCategory !== 'base' && FORM_BADGE_THEME[entry.formCategory]) {
@@ -2885,9 +3961,10 @@
       detailModalHeader.innerHTML = `
         <div class="flex items-center gap-3.5 min-w-0">
           <div class="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-800 flex items-center justify-center p-1.5 shrink-0 shadow-inner">
-            <img src="${escapeAttr(entry.spriteUrl)}" alt="${escapeAttr(entry.pokemon)}"
+            <img src="${escapeAttr(modalPrimaryUrl)}" alt="${escapeAttr(entry.pokemon)}"
               class="sprite-img ${isSmooth ? 'smooth-art' : ''} max-w-full max-h-full object-contain"
-              onerror="this.onerror=null; this.src='${escapeAttr(entry.fallbackSpriteUrl || '')}';" />
+              decoding="async"
+              onerror="this.onerror=null; this.src='${escapeAttr(modalFallbackUrl)}';" />
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
@@ -3172,12 +4249,152 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (activeModalPokemon) {
+        if (isSaveSyncModalOpen) {
+          closeSaveSyncModal();
+        } else if (activeModalPokemon) {
           closeDetailModal();
         } else if (isSidemenuOpen) {
           closeSidemenu();
         }
       }
+    });
+
+    // Save Sync UI Event Listeners
+    document.querySelectorAll('.save-sync-mode-btn, .save-sync-modal-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setSaveSyncMode(btn.dataset.syncMode);
+      });
+    });
+
+    btnSaveSyncNow.addEventListener('click', () => {
+      syncFromConfiguredSave({ overwrite: false, silentIfNoChanges: false, isAuto: false });
+    });
+
+    btnSaveSyncPauseQuick.addEventListener('click', () => {
+      if (isSaveSyncPaused()) {
+        resumeSaveSync();
+      } else {
+        pauseSaveSync(30);
+      }
+    });
+
+    btnOpenSaveSyncModal.addEventListener('click', () => {
+      closeSidemenu();
+      openSaveSyncModal();
+    });
+    headerSaveSyncBtn.addEventListener('click', openSaveSyncModal);
+    btnCloseSaveSyncModal.addEventListener('click', closeSaveSyncModal);
+    saveSyncModal.addEventListener('click', (e) => {
+      if (e.target === saveSyncModal) closeSaveSyncModal();
+    });
+
+    document.querySelectorAll('.save-sync-pause-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pauseSaveSync(Number(btn.dataset.minutes || 30));
+      });
+    });
+    btnResumeSaveSync.addEventListener('click', resumeSaveSync);
+
+    btnDetectSaves.addEventListener('click', () => autoDetectRyujinxSaves({ silent: false }));
+
+    saveSyncPathInput.addEventListener('change', () => {
+      saveSyncState.savePath = saveSyncPathInput.value.trim();
+      saveSyncState.autoDetected = false;
+      saveSyncState.lastFileMtimeMs = 0;
+      saveSaveSyncState();
+      renderSaveSyncUI();
+    });
+
+    btnBrowseSaveFile.addEventListener('click', async () => {
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.pick_save_file === 'function') {
+        try {
+          const picked = await window.pywebview.api.pick_save_file(saveSyncState.savePath || '');
+          if (picked && picked.ok && picked.path) {
+            saveSyncState.savePath = picked.path;
+            saveSyncState.autoDetected = false;
+            saveSyncState.lastFileMtimeMs = 0;
+            saveSyncPathInput.value = picked.path;
+            saveSaveSyncState();
+            renderSaveSyncUI();
+          }
+          return;
+        } catch (e) { }
+      }
+      saveSyncPathInput.focus();
+      showToast(strings().toastUploadBrowserHint, '📂');
+    });
+
+    btnClearSyncOverrides.addEventListener('click', () => {
+      saveSyncState.manualUnmarked = [];
+      saveSyncState.manualOrigins = [];
+      saveSaveSyncState();
+      renderSaveSyncUI();
+      showToast(strings().toastSyncOverridesCleared, '✨');
+    });
+
+    btnModalSyncNow.addEventListener('click', () => {
+      saveSyncState.savePath = saveSyncPathInput.value.trim();
+      saveSaveSyncState();
+      syncFromConfiguredSave({ overwrite: false, silentIfNoChanges: false, isAuto: false });
+    });
+
+    btnImportOneOffSave.addEventListener('click', async () => {
+      if (window.pywebview && window.pywebview.api && typeof window.pywebview.api.pick_save_file === 'function') {
+        try {
+          const picked = await window.pywebview.api.pick_save_file(saveSyncState.savePath || '');
+          if (picked && picked.ok && picked.path) {
+            syncInFlight = true;
+            renderSaveSyncUI();
+            const res = await parseSaveBackend(picked.path);
+            syncInFlight = false;
+            if (res && res.ok) {
+              applyParsedSavePayload(res, { overwrite: false, silentIfNoChanges: false, isOneOffUpload: true });
+            } else {
+              renderSaveSyncUI();
+              showToast(strings().toastSyncError((res && res.error) || 'Failed to parse'), '⚠️');
+            }
+          }
+          return;
+        } catch (e) {
+          syncInFlight = false;
+          renderSaveSyncUI();
+        }
+      }
+      saveBinFileInput.click();
+    });
+
+    saveBinFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      saveBinFileInput.value = '';
+      if (!file) return;
+      syncInFlight = true;
+      renderSaveSyncUI();
+      try {
+        const res = await uploadSaveFileBackend(file);
+        if (res && res.ok) {
+          applyParsedSavePayload(res, { overwrite: false, silentIfNoChanges: false, isOneOffUpload: true });
+        } else {
+          showToast(strings().toastSyncError((res && res.error) || 'Failed to parse'), '⚠️');
+        }
+      } catch (err) {
+        showToast(strings().toastSyncError(err.message), '⚠️');
+      } finally {
+        syncInFlight = false;
+        renderSaveSyncUI();
+      }
+    });
+
+    btnModalFullResync.addEventListener('click', () => {
+      fullResyncConfirmBox.classList.toggle('hidden');
+    });
+    btnCancelFullResync.addEventListener('click', () => {
+      fullResyncConfirmBox.classList.add('hidden');
+    });
+    btnConfirmFullResync.addEventListener('click', async () => {
+      fullResyncConfirmBox.classList.add('hidden');
+      saveSyncState.savePath = saveSyncPathInput.value.trim();
+      saveSaveSyncState();
+      await syncFromConfiguredSave({ overwrite: true, silentIfNoChanges: false, isAuto: false });
     });
 
     // Language switcher click handlers
@@ -3454,7 +4671,8 @@
         totalCaught: caughtSpecies.size,
         caughtPokemon: Array.from(caughtSpecies),
         caughtOrigins: caughtOrigins,
-        filterPreferences: filterState
+        filterPreferences: filterState,
+        saveSync: saveSyncState
       };
 
       const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
@@ -3483,6 +4701,12 @@
             caughtSpecies = new Set(imported.caughtPokemon);
             caughtOrigins = sanitizeOriginsMap(imported.caughtOrigins || {});
             saveCaughtState();
+
+            if (imported.saveSync && typeof imported.saveSync === 'object') {
+              saveSyncState = sanitizeSaveSyncState(imported.saveSync);
+              saveSaveSyncState();
+              renderSaveSyncUI();
+            }
 
             if (imported.filterPreferences) {
               applyFilterPrefs(imported.filterPreferences);
@@ -3523,11 +4747,21 @@
       caughtSpecies.clear();
       caughtOrigins = {};
       saveCaughtState();
+      saveSyncState.manualUnmarked = [];
+      saveSyncState.manualOrigins = [];
+      let switchedFromAuto = false;
+      if (saveSyncState.mode === 'auto') {
+        saveSyncState.mode = 'manual';
+        saveSyncState.pausedUntil = null;
+        switchedFromAuto = true;
+      }
+      saveSaveSyncState();
+      renderSaveSyncUI();
       resetModal.classList.add('hidden');
       applyFilters(false);
       applyDexFilters(false);
       updateProgressCounters();
-      showToast(strings().toastCatchesReset, '🗑️');
+      showToast(switchedFromAuto ? strings().toastResetPausedAuto : strings().toastCatchesReset, '🗑️');
     });
 
     // Sync saved state from pywebview API or server.py /api/state
